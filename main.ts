@@ -27,21 +27,41 @@ const LINE =
 const MIN_ENTRY_CHARS = 1;
 const MAX_ENTRY_CHARS = 200;
 
-function validateLine(line: string): void {
-  if (
-    line.length < MIN_ENTRY_CHARS ||
-    line.length > MAX_ENTRY_CHARS ||
-    line.trim().length === 0 ||
-    line.includes('\n')
-  ) {
+function checkNotEmpty(line: string): void {
+  if (line.trim().length === 0) {
+    throw new Error('entry line must not be only whitespace');
+  }
+}
+
+function checkWithinLimit(line: string): void {
+  if (line.length < MIN_ENTRY_CHARS || line.length > MAX_ENTRY_CHARS) {
     throw new Error(
       `entry line must be ${MIN_ENTRY_CHARS}-${MAX_ENTRY_CHARS} characters, got ${line.length}`,
     );
   }
 }
 
-validateLine(LINE);
+function checkSingleLine(line: string): void {
+  if (line.includes('\n')) {
+    throw new Error('entry line must be a single line');
+  }
+}
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, 'entry.txt'), LINE + '\n', 'utf8');
+function validateLine(line: string): void {
+  checkNotEmpty(line);
+  checkWithinLimit(line);
+  checkSingleLine(line);
+}
+
+function writeEntry(line: string): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(join(outDir, 'entry.txt'), line + '\n', 'utf8');
+}
+
+function main(): void {
+  validateLine(LINE);
+  writeEntry(LINE);
+}
+
+main();
